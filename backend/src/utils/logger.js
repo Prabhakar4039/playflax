@@ -9,29 +9,24 @@
 const { createLogger, format, transports } = require('winston');
 const path = require('path');
 
-const logger = createLogger({
-  level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-  format: format.combine(
-    format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-    format.errors({ stack: true }),
-    format.json()
-  ),
-  defaultMeta: { service: 'payflux-ai' },
-  transports: [
-    // Console — colorized for dev readability
-    new transports.Console({
-      format: format.combine(
-        format.colorize(),
-        format.printf(({ timestamp, level, message, ...meta }) => {
-          const metaStr = Object.keys(meta).length > 1
-            ? ` ${JSON.stringify(meta)}`
-            : '';
-          return `${timestamp} [${level}]: ${message}${metaStr}`;
-        })
-      ),
-    }),
+const loggerTransports = [
+  // Console — colorized for dev readability
+  new transports.Console({
+    format: format.combine(
+      format.colorize(),
+      format.printf(({ timestamp, level, message, ...meta }) => {
+        const metaStr = Object.keys(meta).length > 1
+          ? ` ${JSON.stringify(meta)}`
+          : '';
+        return `${timestamp} [${level}]: ${message}${metaStr}`;
+      })
+    ),
+  })
+];
 
-    // File — structured JSON for production log aggregation
+// File logging — disabled on read-only serverless platforms like Vercel
+if (!process.env.VERCEL) {
+  loggerTransports.push(
     new transports.File({
       filename: path.join(__dirname, '../../logs/error.log'),
       level: 'error',
@@ -42,8 +37,19 @@ const logger = createLogger({
       filename: path.join(__dirname, '../../logs/combined.log'),
       maxsize: 10 * 1024 * 1024, // 10MB
       maxFiles: 5,
-    }),
-  ],
+    })
+  );
+}
+
+const logger = createLogger({
+  level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
+  format: format.combine(
+    format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+    format.errors({ stack: true }),
+    format.json()
+  ),
+  defaultMeta: { service: 'payflux-ai' },
+  transports: loggerTransports,
 });
 
 module.exports = logger;
