@@ -39,8 +39,11 @@ async function connectDB() {
     return conn;
   } catch (error) {
     logger.error('❌ MongoDB connection failed:', error.message);
-    // Exit process on initial connection failure — let process manager restart
-    process.exit(1);
+    if (config.nodeEnv === 'development' || process.env.VERCEL) {
+      logger.warn('⚠️ Server is running in fallback/demo mode without active MongoDB connection.');
+    } else {
+      process.exit(1);
+    }
   }
 }
 
