@@ -6,6 +6,12 @@ Our application guarantees that you can collect, queue, and process payments wit
 
 ---
 
+## 🌐 Live Deployments
+- **Frontend App (Web):** [https://playflax-6m4k.vercel.app](https://playflax-6m4k.vercel.app)
+- **Backend API:** [https://playflax.vercel.app](https://playflax.vercel.app)
+
+---
+
 ## 📖 Table of Contents
 1. [Core Features](#-core-features)
 2. [Project Architecture](#-project-architecture)
