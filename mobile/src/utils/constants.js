@@ -12,7 +12,7 @@ const LOCAL_API_HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
 
 export const API_BASE_URL = __DEV__
   ? `http://${LOCAL_API_HOST}:5000/api`
-  : 'https://your-production-url.com/api';
+  : 'https://playflax.vercel.app/api';
 
 // Payment status display config
 export const PAYMENT_STATUS = {
