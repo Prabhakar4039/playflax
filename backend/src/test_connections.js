@@ -34,8 +34,8 @@ async function verify() {
     console.log('✅ Razorpay: API Connection Successful');
     console.log('📄 Order ID:', order.id);
   } catch (e) {
-    console.error('❌ Razorpay: API Authentication Failed ->', e.message);
-    if (e.message.includes('rzp_test_xxxxxxxxxxxx')) {
+    console.error('❌ Razorpay: API Authentication Failed ->', e.message || e);
+    if (e.message && e.message.includes('rzp_test_xxxxxxxxxxxx')) {
       console.log('💡 TIP: You are still using the placeholder key in .env. Replace it with your actual key from the Razorpay dashboard.');
     }
   }

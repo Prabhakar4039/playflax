@@ -34,17 +34,20 @@ const app = express();
 app.use(helmet());
 
 // CORS — allow React Native dev client + web dashboard
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow all origins dynamically (essential for supporting credentials: true on Vercel subdomains)
-      callback(null, true);
-    },
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    credentials: true,
-  })
-);
+// Custom robust CORS middleware to allow all requests dynamically and handle OPTIONS preflights
+app.use((req, res, next) => {
+  const origin = req.headers.origin || '*';
+  res.header('Access-Control-Allow-Origin', origin);
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  
+  // Intercept OPTIONS preflight requests immediately
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
 
 // Request logging (dev: concise, prod: combined for log aggregation)
 app.use(

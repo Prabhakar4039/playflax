@@ -6,6 +6,7 @@
 // No knowledge of HTTP — only models and JWT.
 
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const { config } = require('../config/env');
 const logger = require('../utils/logger');
@@ -16,6 +17,20 @@ const logger = require('../utils/logger');
  * @returns {{ user, token }}
  */
 async function registerUser({ name, email, phone, password }) {
+  if (mongoose.connection.readyState !== 1) {
+    logger.warn(`[DEMO MODE] Mock registering user: ${email}`);
+    const mockUser = {
+      _id: 'mock_user_id_123',
+      name: name || 'Demo User',
+      email: email || 'demo@payflux.ai',
+      phone: phone || '9999999999',
+      createdAt: new Date(),
+      toJSON: function() { return this; }
+    };
+    const token = generateToken(mockUser._id);
+    return { user: mockUser, token };
+  }
+
   // Create user (password is hashed by the pre-save hook in User model)
   const user = await User.create({ name, email, phone, password });
 
@@ -35,6 +50,20 @@ async function registerUser({ name, email, phone, password }) {
  * @returns {{ user, token } | null} null if credentials are invalid
  */
 async function loginUser(email, password) {
+  if (mongoose.connection.readyState !== 1) {
+    logger.warn(`[DEMO MODE] Mock logging in user: ${email}`);
+    const mockUser = {
+      _id: 'mock_user_id_123',
+      name: 'Demo User',
+      email: email || 'demo@payflux.ai',
+      phone: '9999999999',
+      createdAt: new Date(),
+      toJSON: function() { return this; }
+    };
+    const token = generateToken(mockUser._id);
+    return { user: mockUser, token };
+  }
+
   // Find user and explicitly select password field (excluded by default)
   const user = await User.findOne({ email }).select('+password');
 
@@ -67,6 +96,15 @@ async function loginUser(email, password) {
  * @returns {object|null}
  */
 async function getUserById(userId) {
+  if (mongoose.connection.readyState !== 1) {
+    return {
+      _id: userId,
+      name: 'Demo User',
+      email: 'demo@payflux.ai',
+      phone: '9999999999',
+      createdAt: new Date()
+    };
+  }
   return User.findById(userId);
 }
 
@@ -77,6 +115,15 @@ async function getUserById(userId) {
  * @returns {object}
  */
 async function updateUser(userId, updates) {
+  if (mongoose.connection.readyState !== 1) {
+    return {
+      _id: userId,
+      name: updates.name || 'Demo User',
+      email: 'demo@payflux.ai',
+      phone: updates.phone || '9999999999',
+      createdAt: new Date()
+    };
+  }
   const user = await User.findByIdAndUpdate(userId, updates, {
     new: true,
     runValidators: true,
