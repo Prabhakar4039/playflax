@@ -36,9 +36,10 @@ app.use(helmet());
 // CORS — allow React Native dev client + web dashboard
 app.use(
   cors({
-    origin: config.isDev
-      ? '*' // Allow all in development
-      : ['http://localhost:3000', 'http://localhost:19006'], // Lock down in production
+    origin: (origin, callback) => {
+      // Allow all origins dynamically (essential for supporting credentials: true on Vercel subdomains)
+      callback(null, true);
+    },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
